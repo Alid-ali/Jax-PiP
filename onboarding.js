@@ -1,15 +1,9 @@
 "use strict";
 
 const acceptButton = document.getElementById("accept");
-const declineButton = document.getElementById("decline");
-const revokeButton = document.getElementById("revoke");
 const status = document.getElementById("status");
 
 function showEnabled(enabled) {
-  acceptButton.style.display = enabled ? "none" : "block";
-  declineButton.style.display = enabled ? "none" : "block";
-  revokeButton.style.display = enabled ? "block" : "none";
-
   status.textContent = enabled
     ? "Bookmark synchronization is enabled."
     : "Synchronization is disabled.";
@@ -26,7 +20,6 @@ async function send(type) {
 }
 
 acceptButton.addEventListener("click", async () => {
-  acceptButton.disabled = true;
   status.textContent = "Enabling synchronization...";
 
   try {
@@ -34,25 +27,6 @@ acceptButton.addEventListener("click", async () => {
     showEnabled(true);
   } catch (error) {
     status.textContent = error.message;
-  } finally {
-    acceptButton.disabled = false;
-  }
-});
-
-declineButton.addEventListener("click", async () => {
-  status.textContent = "Synchronization remains disabled.";
-});
-
-revokeButton.addEventListener("click", async () => {
-  revokeButton.disabled = true;
-
-  try {
-    await send("JAX_REVOKE_CONSENT");
-    showEnabled(false);
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    revokeButton.disabled = false;
   }
 });
 
