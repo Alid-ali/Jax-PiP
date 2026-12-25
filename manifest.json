@@ -13,7 +13,8 @@
     "history"
   ],
   "host_permissions": [
-    "http://localhost:3000/*"
+    "http://localhost:3000/*",
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
