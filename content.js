@@ -108,6 +108,54 @@
 
   pageView();
 
+  function enableSubtitles(video) {
+    if (!video?.textTracks) return;
+    for (const track of video.textTracks) {
+      if (track.kind === "subtitles" || track.kind === "captions") {
+        track.mode = "showing";
+        break;
+      }
+    }
+  }
+
+  function clickFirst(selectors) {
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.click();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function setupMediaSession() {
+    if (!("mediaSession" in navigator)) return;
+
+    navigator.mediaSession.setActionHandler("nexttrack", () => {
+      clickFirst([
+        ".ytp-next-button",
+        "[data-uia='next-episode-seamless-button']",
+        "[data-uia='control-next']"
+      ]);
+    });
+
+    navigator.mediaSession.setActionHandler("previoustrack", () => {
+      clickFirst([
+        ".ytp-prev-button"
+      ]) || history.back();
+    });
+  }
+
+  setInterval(() => {
+    if (!document.pictureInPictureElement) return;
+    clickFirst([
+      ".ytp-ad-skip-button",
+      ".ytp-ad-skip-button-modern",
+      ".ytp-skip-ad-button"
+    ]);
+  }, 1000);
+
   async function togglePiP() {
     const video = document.querySelector("video");
     if (!video) {
@@ -124,6 +172,8 @@
         return { success: false, error: "UNSUPPORTED" };
       }
 
+      enableSubtitles(video);
+      setupMediaSession();
       await video.requestPictureInPicture();
       return { success: true, action: "opened" };
     } catch (error) {

@@ -25,7 +25,9 @@
   "content_scripts": [
     {
       "matches": [
-        "https://www.youtube.com/*"
+        "https://www.youtube.com/*",
+        "https://www.netflix.com/*",
+        "https://www.dailymotion.com/*"
       ],
       "js": [
         "content.js"

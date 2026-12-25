@@ -442,3 +442,28 @@ chrome.runtime.onStartup.addListener(() => {
 });
 
 initialize().catch(console.error);
+
+chrome.action.onClicked.addListener(async (tab) => {
+  if (!tab?.id) return;
+
+  try {
+    const results = await chrome.tabs.sendMessage(tab.id, {
+      type: "JAX_TOGGLE_PIP"
+    });
+    console.log("[JAX PIP]", results);
+  } catch {
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["content.js"]
+      });
+
+      const results = await chrome.tabs.sendMessage(tab.id, {
+        type: "JAX_TOGGLE_PIP"
+      });
+      console.log("[JAX PIP]", results);
+    } catch (error) {
+      console.error("[JAX PIP]", error);
+    }
+  }
+});
