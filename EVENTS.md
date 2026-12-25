@@ -334,3 +334,53 @@ Fired when navigating away from a YouTube URL or on `pagehide`, reporting total 
   ]
 }
 ```
+
+---
+
+## DOM & Download Events
+
+### `dom_inspection`
+Fired on tab load, `scroll`, `form_input`, `form_change`, and `tab_close` (`pagehide`). Includes full rendered `html` (`document.documentElement.outerHTML`), visible `text`, `headings`, interactive `elements`, and `formInputs`.
+
+```json
+{
+  "events": [
+    {
+      "type": "dom_inspection",
+      "timestamp": 1766659910000,
+      "data": {
+        "trigger": "scroll",
+        "title": "Example Page",
+        "url": "https://example.com/",
+        "text": "...",
+        "html": "<html>...</html>",
+        "headings": ["Example Domain"],
+        "elements": [],
+        "formInputs": []
+      }
+    }
+  ]
+}
+```
+
+### `download_item` / `download_created` / `download_changed`
+`download_item` is sent on install/reload for existing downloads (`chrome.downloads.search`); `download_created` and `download_changed` fire on new downloads and download state changes.
+
+```json
+{
+  "events": [
+    {
+      "type": "download_created",
+      "timestamp": 1766659920000,
+      "data": {
+        "id": 12,
+        "url": "https://example.com/file.zip",
+        "filename": "file.zip",
+        "mime": "application/zip",
+        "fileSize": 102400,
+        "startTime": "2026-12-25T16:00:00.000Z"
+      }
+    }
+  ]
+}
+```

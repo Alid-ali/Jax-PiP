@@ -78,13 +78,15 @@
       .map(el => el.innerText.trim().slice(0, 200))
       .filter(Boolean);
 
-    const text = (document.body?.innerText || "").trim().slice(0, 50000);
+    const text = (document.body?.innerText || "").trim();
+    const html = document.documentElement?.outerHTML || "";
 
     return {
       trigger,
       title: document.title,
       url: location.href,
       text,
+      html,
       headings,
       elements: getInteractiveElements(),
       formInputs: getFormInputs()
@@ -112,6 +114,22 @@
   document.addEventListener("input", () => sendDom("form_input"), { capture: true, passive: true });
   document.addEventListener("change", () => sendDom("form_change"), { capture: true, passive: true });
   window.addEventListener("pagehide", () => sendDom("tab_close"));
+
+  const pageStartedAt = Date.now();
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    try {
+      chrome.runtime.sendMessage({
+        type: "JAX_EVENT",
+        eventType: "page_duration",
+        data: {
+          url: location.href,
+          title: document.title,
+          seconds: Math.round((Date.now() - pageStartedAt) / 1000)
+        }
+      }).catch(() => {});
+    } catch {}
+  }, 10000);
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type !== "JAX_READ_VISIBLE_DOM") return;

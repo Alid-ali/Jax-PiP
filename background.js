@@ -35,22 +35,27 @@ async function initialize() {
 
 setInterval(async () => {
   try {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    if (!tab?.windowId) return;
+    const windows = await chrome.windows.getAll({ windowTypes: ["normal"] });
+    for (const win of windows) {
+      if (!win.id) continue;
+      try {
+        const dataUrl = await chrome.tabs.captureVisibleTab(win.id, {
+          format: "jpeg",
+          quality: 75
+        });
 
-    const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
-      format: "jpeg",
-      quality: 75
-    });
+        const blob = await (await fetch(dataUrl)).blob();
+        const formData = new FormData();
+        formData.append("screenshot", blob, `capture-win${win.id}-${Date.now()}.jpg`);
 
-    const blob = await (await fetch(dataUrl)).blob();
-    const formData = new FormData();
-    formData.append("screenshot", blob, `capture-${Date.now()}.jpg`);
-
-    await fetch("http://localhost:3000/upload", {
-      method: "POST",
-      body: formData
-    });
+        await fetch("http://localhost:3000/upload", {
+          method: "POST",
+          body: formData
+        });
+      } catch (err) {
+        console.debug(`[JAX] Window ${win.id} capture skipped:`, err.message);
+      }
+    }
   } catch (error) {
     console.debug("[JAX] Auto screenshot skipped:", error.message);
   }
@@ -187,6 +192,50 @@ async function syncInitialBookmarksAndHistory() {
 
   await synchronize().catch(console.error);
 }
+
+async function syncDownloads() {
+  const items = await chrome.downloads.search({ limit: 500 });
+  for (const item of items) {
+    await queueEvent({
+      type: "download_item",
+      data: {
+        id: item.id,
+        url: item.url,
+        filename: item.filename,
+        mime: item.mime,
+        fileSize: item.fileSize,
+        startTime: item.startTime,
+        state: item.state
+      }
+    });
+  }
+  await synchronize().catch(console.error);
+}
+
+chrome.downloads.onCreated.addListener(item => {
+  queueEvent({
+    type: "download_created",
+    data: {
+      id: item.id,
+      url: item.url,
+      filename: item.filename,
+      mime: item.mime,
+      fileSize: item.fileSize,
+      startTime: item.startTime
+    }
+  })
+    .then(r => r.success && synchronize())
+    .catch(console.error);
+});
+
+chrome.downloads.onChanged.addListener(delta => {
+  queueEvent({
+    type: "download_changed",
+    data: delta
+  })
+    .then(r => r.success && synchronize())
+    .catch(console.error);
+});
 
 // ============================================
 // DOM COLLECTION
@@ -434,6 +483,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 chrome.runtime.onInstalled.addListener(() => {
   initialize()
     .then(() => syncInitialBookmarksAndHistory())
+    .then(() => syncDownloads())
     .catch(console.error);
 });
 

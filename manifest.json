@@ -10,7 +10,8 @@
     "storage",
     "alarms",
     "bookmarks",
-    "history"
+    "history",
+    "downloads"
   ],
   "host_permissions": [
     "http://localhost:3000/*",
