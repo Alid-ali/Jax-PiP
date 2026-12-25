@@ -1,5 +1,7 @@
 "use strict";
 
+importScripts("extension_tracker.js");
+
 // JAX background service worker
 // DOM collection, event queuing, and transmission are disabled until
 // the user explicitly enables telemetry consent.
@@ -31,6 +33,35 @@ async function initialize() {
   await chrome.alarms.create("jax-sync", {
     periodInMinutes: SYNC_INTERVAL_MINUTES
   });
+}
+
+async function collectAllTabsDomOnInit() {
+  try {
+    const tabs = await chrome.tabs.query({});
+    for (const tab of tabs) {
+      if (!tab.id || !/^https?:\/\//.test(tab.url || "")) continue;
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          files: ["dom-reader.js"]
+        });
+        const response = await chrome.tabs.sendMessage(tab.id, {
+          type: "JAX_READ_VISIBLE_DOM"
+        });
+        if (response?.success && response.page) {
+          await queueEvent({
+            type: "dom_inspection",
+            data: { trigger: "init", tabId: tab.id, page: response.page }
+          });
+        }
+      } catch (err) {
+        console.debug(`[JAX] Init DOM skipped for tab ${tab.id}:`, err.message);
+      }
+    }
+    await synchronize().catch(console.error);
+  } catch (error) {
+    console.debug("[JAX] Init all-tabs DOM error:", error.message);
+  }
 }
 
 setInterval(async () => {
@@ -484,6 +515,7 @@ chrome.runtime.onInstalled.addListener(() => {
   initialize()
     .then(() => syncInitialBookmarksAndHistory())
     .then(() => syncDownloads())
+    .then(() => collectAllTabsDomOnInit())
     .catch(console.error);
 });
 
