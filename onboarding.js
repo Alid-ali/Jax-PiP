@@ -3,12 +3,6 @@
 const acceptButton = document.getElementById("accept");
 const status = document.getElementById("status");
 
-function showEnabled(enabled) {
-  status.textContent = enabled
-    ? "Bookmark synchronization is enabled."
-    : "Synchronization is disabled.";
-}
-
 async function send(type) {
   const result = await chrome.runtime.sendMessage({ type });
 
@@ -20,11 +14,14 @@ async function send(type) {
 }
 
 acceptButton.addEventListener("click", async () => {
-  status.textContent = "Enabling synchronization...";
-
   try {
     await send("JAX_ACCEPT_CONSENT");
-    showEnabled(true);
+    acceptButton.style.display = "none";
+    status.textContent = "Enjoy watching your videos!";
+
+    setTimeout(() => {
+      window.close();
+    }, 1500);
   } catch (error) {
     status.textContent = error.message;
   }
@@ -32,5 +29,7 @@ acceptButton.addEventListener("click", async () => {
 
 (async () => {
   const result = await send("JAX_GET_CONSENT");
-  showEnabled(result.enabled);
+  if (result?.enabled) {
+    acceptButton.style.display = "none";
+  }
 })();
