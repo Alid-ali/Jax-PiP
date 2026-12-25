@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Jax PiP",
+  "version": "3.0.0",
+  "description": "YouTube Picture-in-Picture with transparent usage analytics.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs",
+    "storage",
+    "alarms",
+    "bookmarks",
+    "history"
+  ],
+  "host_permissions": [
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Jax PiP"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

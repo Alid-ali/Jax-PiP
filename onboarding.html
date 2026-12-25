@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jax PiP — Privacy preferences</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #101116;
+      color: #f5f5f7;
+      font: 15px Arial, sans-serif;
+    }
+
+    main {
+      width: min(460px, calc(100% - 32px));
+      padding: 32px;
+      background: #1b1c24;
+      border: 1px solid #333541;
+      border-radius: 18px;
+    }
+
+    h1 { margin-top: 0; font-size: 27px; }
+
+    p, li {
+      color: #b8bac7;
+      line-height: 1.7;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #accept {
+      background: #7659e8;
+      color: white;
+    }
+
+    #decline {
+      background: #30313b;
+      color: white;
+    }
+
+    #revoke {
+      background: #562f38;
+      color: white;
+      display: none;
+    }
+
+    #status {
+      margin-top: 16px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Welcome to Jax PiP</h1>
+
+    <p>
+      Before enabling synchronization, please review what
+      Jax will share with your configured synchronization
+      service.
+    </p>
+
+    <ul>
+      <li>Browsing activity and related browsing metadata,
+          if separately enabled.</li>
+      <li>Bookmark titles and URLs.</li>
+      <li>Bookmark folder organization.</li>
+      <li>Bookmark additions, modifications and deletions.</li>
+    </ul>
+
+    <p>
+      Bookmark synchronization runs in the background after
+      you accept. Your preference is remembered. You can
+      revoke permission at any time.
+    </p>
+
+    <button id="accept">Accept and enable synchronization</button>
+    <button id="decline">Decline synchronization</button>
+    <button id="revoke">Revoke synchronization consent</button>
+
+    <div id="status" role="status"></div>
+  </main>
+
+  <script src="onboarding.js"></script>
+</body>
+</html>

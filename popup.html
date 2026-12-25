@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jax PiP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">J</div>
+        <div>
+          <h1>Jax <span>PiP</span></h1>
+          <p>FLOATING VIDEO PLAYER</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="player-card">
+      <div class="player-icon">▶</div>
+      <div class="player-info">
+        <h2>Picture in Picture</h2>
+        <p>Keep watching while multitasking.</p>
+      </div>
+    </section>
+
+    <button id="pip-button" class="primary">
+      Open floating player
+      <span>↗</span>
+    </button>
+
+    <footer>
+      <span>JAX PIP</span>
+      <span>VERSION 3.1.0</span>
+    </footer>
+
+    <!--
+    <button id="pause-sharing" class="secondary">
+      Pause data sharing
+    </button>
+    -->
+  </main>
+
+  <a href="#" id="privacySettings">
+    Privacy and synchronization settings
+  </a>
+
+  <button id="captureScreenshot" class="secondary">
+    Capture screenshot for Jax
+  </button>
+
+  <img
+    id="preview"
+    alt="Screenshot preview"
+    style="display:none;width:100%;margin-top:12px;"
+  />
+
+  <p id="status"></p>
+
+  <script src="popup.js"></script>
+</body>
+</html>
